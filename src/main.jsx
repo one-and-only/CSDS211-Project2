@@ -250,7 +250,7 @@ function App() {
   };
 
   const updateRow = (rowId, data, titleBypass = true) => {
-    if (!rows.every(x => x.title !== data.title) && !titleBypass) {
+    if (!rows.every((x, idx) => x.title !== data.title || idx === rowId) && !titleBypass) {
       toastr.error("Your title must be unique");
       return false;
     }
