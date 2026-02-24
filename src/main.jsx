@@ -257,11 +257,10 @@ function App() {
         }
         return row;
       });
-
-      return true;
     });
 
     toastr.success('Row was updated successfully!');
+    return true;
   };
 
   return (
