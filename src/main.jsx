@@ -32,6 +32,14 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
     }
   }, [initialState]);
 
+  const clearForm = () => {
+    setDeadline(null);
+    setPriority(-1);
+    setDescription("");
+    setTitle("");
+    setRowIdForUpdate(-1);
+  }
+
   const validateAndSubmit = (e) => {
     e.preventDefault();
     if (![0, 1, 2].includes(parseInt(priority)) || description === "" || title === "" || deadline === null) {
@@ -45,8 +53,9 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
       return;
     }
 
+    let result_status;
     if (mode === 'add') {
-      openCloseState.addRow({
+      result_status = openCloseState.addRow({
         title,
         description,
         deadline: dateToStore,
@@ -54,7 +63,7 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
         isComplete: false
       });
     } else {
-      openCloseState.updateRow(rowIdForUpdate, {
+      result_status = openCloseState.updateRow(rowIdForUpdate, {
         title,
         description,
         deadline: dateToStore,
@@ -62,7 +71,10 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
       });
     }
 
-    openCloseState.setDialogIsOpen(false);
+    if (result_status) {
+      clearForm();
+      openCloseState.setDialogIsOpen(false);
+    }
   };
 
   const triggerButton = mode === 'add'
@@ -136,7 +148,10 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
           </form>
         </MUI.DialogContent>
         <MUI.DialogActions>
-          <MUI.Button variant="contained" color='error' onClick={() => openCloseState.setDialogIsOpen(false)}>
+          <MUI.Button variant="contained" color='error' onClick={() => {
+            clearForm();
+            openCloseState.setDialogIsOpen(false);
+          }}>
             <Icons.Cancel /> Cancel
           </MUI.Button>
           <MUI.Button type="submit" variant="contained" color='primary' form="addTodoForm">
@@ -211,7 +226,7 @@ function App() {
   const addRow = (data) => {
     if (!rows.every(x => x.title !== data.title)) {
       toastr.error("Your title must be unique");
-      return;
+      return false;
     }
 
     setRows(currentRows => {
@@ -220,17 +235,19 @@ function App() {
     });
 
     toastr.success('Row was added successfully!');
+    return true;
   };
 
   const removeRow = (rowId) => {
     setRows(currentRows => currentRows.filter(x => x.todoId !== rowId));
     toastr.success('row was deleted successfully!');
+    return true;
   };
 
   const updateRow = (rowId, data, titleBypass = true) => {
     if (!rows.every(x => x.title !== data.title) && !titleBypass) {
       toastr.error("Your title must be unique");
-      return;
+      return false;
     }
 
     setRows(currentRows => {
@@ -240,6 +257,8 @@ function App() {
         }
         return row;
       });
+
+      return true;
     });
 
     toastr.success('Row was updated successfully!');
