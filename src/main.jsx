@@ -274,8 +274,8 @@ function App() {
         <MUI.Table stickyHeader sx={{ minWidth: 650 }} aria-label="sticky table">
           <MUI.TableHead>
             <MUI.TableRow>
-              <MUI.TableCell align="right">FRAMEWORKS</MUI.TableCell>
-              <MUI.TableCell align="right">
+              <MUI.TableCell align="center" colSpan={5}>FRAMEWORKS</MUI.TableCell>
+              <MUI.TableCell align="right" colSpan={1}>
                 <AddTodoDialog
                   mode="add"
                   openCloseState={{ dialogIsOpen, setDialogIsOpen, addRow }}
