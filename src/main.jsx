@@ -48,7 +48,11 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
     }
 
     const dateToStore = dayjs.isDayjs(deadline) ? deadline.toDate() : deadline;
-    if (deadline < new Date()) {
+    const targetCheck = new Date();
+
+    dateToStore.setHours(0, 0, 0, 0);
+    targetCheck.setHours(0, 0, 0, 0);
+    if (dateToStore < targetCheck) {
       toastr.error('Deadline cannot be in the past', 'Deadline Error!');
       return;
     }
@@ -68,7 +72,7 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
         description,
         deadline: dateToStore,
         priority: parseInt(priority)
-      });
+      }, false);
     }
 
     if (result_status) {
@@ -167,7 +171,8 @@ function TodoRow({ row, onUpdate, onDelete }) {
   const [isEditOpen, setIsEditOpen] = React.useState(false);
 
   const handleRowUpdate = (id, updatedData) => {
-    onUpdate(id, { ...updatedData, todoId: id, isComplete: row.isComplete });
+    onUpdate(id, { ...updatedData, todoId: id, isComplete: row.isComplete }, false);
+    setIsEditOpen(false);
   };
 
   return (
