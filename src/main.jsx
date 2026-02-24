@@ -19,8 +19,8 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
   const [priority, setPriority] = React.useState(-1);
   const [description, setDescription] = React.useState("");
   const [title, setTitle] = React.useState("");
-  
-  const [rowIdForUpdate, setRowIdForUpdate] = React.useState(-1); 
+
+  const [rowIdForUpdate, setRowIdForUpdate] = React.useState(-1);
 
   React.useEffect(() => {
     if (initialState !== null) {
@@ -46,33 +46,31 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
     }
 
     if (mode === 'add') {
-      openCloseState.addRow({ 
-        title, 
-        description, 
-        deadline: dateToStore, 
-        priority: parseInt(priority), 
-        isComplete: false 
+      openCloseState.addRow({
+        title,
+        description,
+        deadline: dateToStore,
+        priority: parseInt(priority),
+        isComplete: false
       });
-      toastr.success('Row was added successfully!');
     } else {
-      openCloseState.updateRow(rowIdForUpdate, { 
-        title, 
-        description, 
-        deadline: dateToStore, 
+      openCloseState.updateRow(rowIdForUpdate, {
+        title,
+        description,
+        deadline: dateToStore,
         priority: parseInt(priority)
       });
-      toastr.success('Row was updated successfully!');
     }
 
     openCloseState.setDialogIsOpen(false);
   };
 
-  const triggerButton = mode === 'add' 
+  const triggerButton = mode === 'add'
     ? (
       <MUI.Button variant="outlined" onClick={() => openCloseState.setDialogIsOpen(true)}>
         <Icons.Add /> Add
       </MUI.Button>
-    ) 
+    )
     : (
       <MUI.Button variant="contained" color="primary" onClick={() => openCloseState.setDialogIsOpen(true)}>
         <Icons.Edit /> Edit
@@ -114,15 +112,15 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
             />
             <div style={{ marginTop: '1rem' }}>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker 
+                <DatePicker
                   value={deadline}
-                  slotProps={{ textField: { required: true, fullWidth: true } }} 
-                  onChange={(value) => setDeadline(value)} 
-                  label='Deadline' 
+                  slotProps={{ textField: { required: true, fullWidth: true } }}
+                  onChange={(value) => setDeadline(value)}
+                  label='Deadline'
                 />
               </LocalizationProvider>
             </div>
-            
+
             <MUI.FormLabel style={{ marginTop: 20, display: 'block' }} id="prio-label">Priority:</MUI.FormLabel>
             <MUI.RadioGroup
               row
@@ -142,7 +140,7 @@ function AddTodoDialog({ openCloseState, initialState = null, mode = "add" }) {
             <Icons.Cancel /> Cancel
           </MUI.Button>
           <MUI.Button type="submit" variant="contained" color='primary' form="addTodoForm">
-             {mode === 'add' ? <><Icons.PlusOne /> Add</> : <><Icons.Save /> Save</>}
+            {mode === 'add' ? <><Icons.PlusOne /> Add</> : <><Icons.Save /> Save</>}
           </MUI.Button>
         </MUI.DialogActions>
       </MUI.Dialog>
@@ -170,35 +168,34 @@ function TodoRow({ row, onUpdate, onDelete }) {
       </MUI.TableCell>
       <MUI.TableCell align="right">{priorityIntToStringMap[row.priority]}</MUI.TableCell>
       <MUI.TableCell>
-        <MUI.Checkbox 
-          checked={row.isComplete} 
-          onClick={() => onUpdate(row.todoId, { ...row, isComplete: !row.isComplete })} 
-          align="right" 
+        <MUI.Checkbox
+          checked={row.isComplete}
+          onClick={() => onUpdate(row.todoId, { ...row, isComplete: !row.isComplete })}
+          align="right"
         />
       </MUI.TableCell>
       <MUI.TableCell align="right">
         {row.isComplete ? null : (
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-             <AddTodoDialog 
-                mode="edit"
-                openCloseState={{ 
-                  dialogIsOpen: isEditOpen, 
-                  setDialogIsOpen: setIsEditOpen, 
-                  updateRow: handleRowUpdate 
-                }} 
-                initialState={{
-                  deadline: row.deadline, 
-                  priority: row.priority, 
-                  description: row.description, 
-                  title: row.title, 
-                  todoId: row.todoId
-                }} 
-              />
-              
-              {/* DELETE BUTTON */}
-              <MUI.Button color='error' variant='contained' onClick={() => onDelete(row.todoId)}>
-                <Icons.Cancel /> Delete
-              </MUI.Button>
+            <AddTodoDialog
+              mode="edit"
+              openCloseState={{
+                dialogIsOpen: isEditOpen,
+                setDialogIsOpen: setIsEditOpen,
+                updateRow: handleRowUpdate
+              }}
+              initialState={{
+                deadline: row.deadline,
+                priority: row.priority,
+                description: row.description,
+                title: row.title,
+                todoId: row.todoId
+              }}
+            />
+
+            <MUI.Button color='error' variant='contained' onClick={() => onDelete(row.todoId)}>
+              <Icons.Cancel /> Delete
+            </MUI.Button>
           </div>
         )}
       </MUI.TableCell>
@@ -207,22 +204,22 @@ function TodoRow({ row, onUpdate, onDelete }) {
 }
 
 function App() {
-  const [rows, setRows] = React.useState([{ 
-    title: "title1", 
-    description: "description1", 
-    deadline: new Date(), 
-    priority: 0, 
-    isComplete: false, 
-    todoId: 0 
-  }]);
-  
+  const [rows, setRows] = React.useState([]);
+
   const [dialogIsOpen, setDialogIsOpen] = React.useState(false);
 
   const addRow = (data) => {
+    if (!rows.every(x => x.title !== data.title)) {
+      toastr.error("Your title must be unique");
+      return;
+    }
+
     setRows(currentRows => {
       const newId = currentRows.length > 0 ? Math.max(...currentRows.map(r => r.todoId)) + 1 : 0;
       return [...currentRows, { ...data, todoId: newId }];
     });
+
+    toastr.success('Row was added successfully!');
   };
 
   const removeRow = (rowId) => {
@@ -230,7 +227,12 @@ function App() {
     toastr.success('row was deleted successfully!');
   };
 
-  const updateRow = (rowId, data) => {
+  const updateRow = (rowId, data, titleBypass = true) => {
+    if (!rows.every(x => x.title !== data.title) && !titleBypass) {
+      toastr.error("Your title must be unique");
+      return;
+    }
+
     setRows(currentRows => {
       return currentRows.map(row => {
         if (row.todoId === rowId) {
@@ -239,6 +241,8 @@ function App() {
         return row;
       });
     });
+
+    toastr.success('Row was updated successfully!');
   };
 
   return (
@@ -249,9 +253,9 @@ function App() {
             <MUI.TableRow>
               <MUI.TableCell align="right">FRAMEWORKS</MUI.TableCell>
               <MUI.TableCell align="right">
-                <AddTodoDialog 
+                <AddTodoDialog
                   mode="add"
-                  openCloseState={{ dialogIsOpen, setDialogIsOpen, addRow }} 
+                  openCloseState={{ dialogIsOpen, setDialogIsOpen, addRow }}
                 />
               </MUI.TableCell>
             </MUI.TableRow>
@@ -266,11 +270,11 @@ function App() {
           </MUI.TableHead>
           <MUI.TableBody>
             {rows.map((row) => (
-              <TodoRow 
-                key={row.todoId} 
-                row={row} 
-                onUpdate={updateRow} 
-                onDelete={removeRow} 
+              <TodoRow
+                key={row.todoId}
+                row={row}
+                onUpdate={updateRow}
+                onDelete={removeRow}
               />
             ))}
           </MUI.TableBody>
